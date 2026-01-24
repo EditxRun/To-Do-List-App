@@ -1,4 +1,6 @@
-let tasks = document.querySelector(".tasks")
+const tasks = document.querySelector(".tasks");
+const taskDiv = document.querySelector(".task div");
+let taskArray = [];
 document.querySelector(".createBtn").addEventListener("click", function () {
     const value = document.querySelector("#myInput").value;
     if (value) {
@@ -13,10 +15,42 @@ document.querySelector(".createBtn").addEventListener("click", function () {
         tasks.prepend(el);
         document.querySelector("#myInput").value = null;
         remove.addEventListener("click", function () {
-            el.style.display = "none";
+            el.remove();
+            taskArray = taskArray.filter(
+                task => task !== el.textContent.replace(/\s*$/, "")
+            );
+            localStorage.setItem("tasks", JSON.stringify(taskArray));
         })
+        taskFunction(el);
     }
 })
+function taskFunction(val) {
+    taskArray.push(val.textContent);
+    localStorage.setItem("tasks", JSON.stringify(taskArray));
+}
+let savedTasks = JSON.parse(localStorage.getItem("tasks")) || [];
+taskArray = savedTasks;
+savedTasks.forEach((text) => {
+    const el = document.createElement("div");
+    el.textContent = text;
+
+    const remove = document.createElement("span");
+    remove.innerHTML = `<i class="fa-solid fa-trash"></i>`;
+    remove.style.cursor = "pointer";
+    remove.style.paddingLeft = "6px";
+    remove.style.fontSize = "smaller";
+
+    el.append(remove);
+    tasks.prepend(el);
+
+    remove.addEventListener("click", function () {
+        el.remove();
+        taskArray = taskArray.filter(
+            task => task !== el.textContent.replace(/\s*$/, "")
+        );
+        localStorage.setItem("tasks", JSON.stringify(taskArray));
+    })
+});
 let i = 0;
 let text = "Turn Plans Into Action...";
 function typeWriter() {
@@ -32,17 +66,25 @@ function typeWriter() {
 setTimeout(function () {
     typeWriter(i);
 }, 500);
-let mode = "dark";
+
+if (!localStorage.getItem("mode")) {
+    localStorage.setItem("mode", "dark");
+}
+if (localStorage.getItem("mode") === "light") {
+    document.querySelector("body").classList.add("light");
+    document.querySelector(".darkMode").style.display = "block";
+    document.querySelector(".lightMode").style.display = "none";
+}
 document.querySelector(".mode").addEventListener("click", function () {
-    if (mode == "dark"){
+    if (window.localStorage.getItem("mode") === "dark") {
         document.querySelector("body").classList.add("light");
-        mode = "light";
         document.querySelector(".darkMode").style.display = "block";
         document.querySelector(".lightMode").style.display = "none";
+        window.localStorage.setItem("mode", "light");
     } else {
         document.querySelector("body").classList.remove("light");
-        mode = "dark";
         document.querySelector(".darkMode").style.display = "none";
         document.querySelector(".lightMode").style.display = "block";
+        window.localStorage.setItem("mode", "dark");
     }
 })
